@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}<section class="login-shell"><div class="login-card panel">
+<h1>{{ 'Create account' if register else 'User sign in' }}</h1>
+<form method="post" class="stack-form"><input type="hidden" name="_csrf_token" value="{{ session.get('_csrf_token') }}">
+{% if register %}<label>Name<input name="name" required></label>{% endif %}
+<label>Email<input type="email" name="email" required></label>
+<label>Password<input type="password" name="password" minlength="8" required></label>
+<button class="button button-primary">{{ 'Register' if register else 'Sign in' }}</button></form>
+<p class="login-switch">{% if register %}<a href="{{ url_for('user_login') }}">Sign in instead</a>{% else %}<a href="{{ url_for('user_register') }}">Create an account</a>{% endif %}</p>
+</div></section>{% endblock %}

@@ -1,0 +1,6 @@
+{% set x = ticket_extras(ticket.ticket_id) %}
+<p class="{{ 'late' if x.late }}"><strong>{{ x.due }}</strong></p>
+{% if x.reopen %}<form method="post" action="{{ url_for('reopen', tid=x.id) }}"><button class="button">Not fixed? Reopen ticket</button></form>{% endif %}
+{% if x.who %}<h3>Conversation</h3>
+{% for c in x.comments %}<div class="bubble"><small>{{ c.author }} at {{ c.created_at.replace('T',' ') }}</small>{{ c.body }}</div>{% else %}<p>No messages yet.</p>{% endfor %}
+<form method="post" action="{{ url_for('comment', tid=x.id) }}"><label>Message<textarea name="body" maxlength="1000" rows="3" required></textarea></label><button class="button button-primary">Send message</button></form>{% endif %}

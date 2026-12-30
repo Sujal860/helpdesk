@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HelpDesk | IT Service Management{% endblock %}</title>
+  <meta name="csrf-token" content="{{ session.get('_csrf_token', '') }}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-icon">H</span>
+      <span>HelpDesk</span>
+    </a>
+    <nav>
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('track_lookup') }}">Track ticket</a>
+      <a href="{{ url_for('service_performance') }}">Service ratings</a>{% if session.get('admin_authenticated') or session.get('technician_id') %}<a href="{{ url_for('board') }}">Board</a>{% endif %}
+      {% if session.get('user_id') %}<a href="{{ url_for('my_tickets') }}">My tickets</a><form method="post" action="{{ url_for('user_logout') }}"><input type="hidden" name="_csrf_token" value="{{ session.get('_csrf_token') }}"><button class="button button-outline button-small">Sign out</button></form>{% else %}<a href="{{ url_for('user_login') }}">User sign in</a>{% endif %}
+      {% if session.get('admin_authenticated') %}<a class="nav-cta" href="{{ url_for('admin_dashboard') }}">Admin workspace <span>↗</span></a>{% elif session.get('technician_id') %}<a class="nav-cta" href="{{ url_for('technician_dashboard') }}">Technician workspace <span>↗</span></a>{% else %}<details class="staff-menu"><summary class="nav-cta">Staff portal <span>⌄</span></summary><div class="staff-menu-popover"><a href="{{ url_for('admin_login') }}">Administrator login</a><a href="{{ url_for('technician_login') }}">Technician login</a></div></details>{% endif %}
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack">
+        {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}
+      </div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div><strong>HelpDesk</strong> · Multi-organization IT service platform</div>
+    <div class="footer-note">Tickets are assigned to technicians automatically.</div>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}HelpDesk | Get IT help{% endblock %}
+{% block content %}
+<section class="hero"><h1>Something broken? Raise a ticket.</h1><p>A technician is assigned automatically, and you can follow every update.</p></section>
+<ol class="journey"><li><span>📝</span><b>Raise it</b>Describe the problem.</li><li><span>🔁</span><b>Get matched</b>The next free technician takes it.</li><li><span>💬</span><b>Talk it through</b>Message them on the ticket.</li><li><span>⭐</span><b>Rate the fix</b>Or reopen it if it isn't solved.</li></ol>
+<section class="content-grid" id="submit-ticket"><div class="panel"><h2>New ticket</h2>
+{% if session.get('user_id') %}<form method="post" action="{{ url_for('submit_ticket') }}" class="ticket-form">
+      <div class="form-row">
+        <label>Full name <span>*</span><input name="name" value="{{ session.get('user_name','') }}" readonly maxlength="100" placeholder="e.g. Sujal Bisht" required></label>
+        <label>Work / contact email <span>*</span><input name="email" type="email" value="{{ session.get('user_email','') }}" readonly maxlength="190" placeholder="you@company.com" required></label>
+      </div>
+      <label>Issue title <span>*</span><input name="title" maxlength="160" placeholder="Short summary of the issue" required></label>
+      <div class="form-row">
+        <label>Organization <span>*</span><select name="organization_id" required><option value="">Select organization</option>{% for org in organizations %}<option value="{{ org.organization_id }}">{{ org.organization_name }}</option>{% endfor %}</select></label>
+        <label>Issue category <span>*</span><select name="category_id" required><option value="">Select a category</option>{% for category in categories %}<option value="{{ category.category_id }}">{{ category.category_name }} · est. {{ category.default_service_minutes|duration }}</option>{% endfor %}</select></label>
+        <label>Location / asset <small>(optional)</small><input name="location_or_asset" maxlength="180" placeholder="Lab, room, or device ID"></label>
+      </div>
+      <label>Describe the problem <span>*</span><textarea name="description" rows="4" maxlength="3000" placeholder="What happened? When did it start? Who is affected?" required></textarea></label>
+      <div class="form-bottom"><small><span class="required-dot">*</span> Required fields. Priority is initially suggested by the selected category.</small><button class="button button-primary" type="submit">Create ticket <span>→</span></button></div>
+    </form>{% else %}<p>Sign in to raise a ticket and see its progress.</p><a class="button button-primary" href="{{ url_for('user_login') }}">Sign in</a> <a class="button" href="{{ url_for('user_register') }}">Create account</a>{% endif %}
+</div><aside class="panel"><h3>Track a ticket</h3><form method="post" action="{{ url_for('track_lookup') }}"><input type="hidden" name="_csrf_token" value="{{ session.get('_csrf_token') }}"><label>Ticket ID<input name="ticket_id" placeholder="HD-0001" required></label><label>Your email<input name="email" type="email" required></label><button class="button button-primary">Track ticket</button></form></aside></section>
+{% endblock %}

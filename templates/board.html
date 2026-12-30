@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Board | HelpDesk{% endblock %}
+{% block content %}
+<div class="dashboard-head"><h1>Ticket board</h1><p>{{ rows|length }} tickets, {{ late }} overdue. Drag a card or use its buttons.</p></div>
+<div class="tiles">
+<div><b>{{ rows|rejectattr('status','in',['RESOLVED','CLOSED'])|list|length }}</b>Open</div><div class="bad"><b>{{ late }}</b>Late</div>
+<div class="warn"><b>{{ rows|selectattr('tech','none')|rejectattr('status','in',['RESOLVED','CLOSED'])|list|length }}</b>No technician</div><div class="good"><b>{{ rows|selectattr('status','equalto','RESOLVED')|list|length }}</b>Resolved</div></div>
+<div class="filters"><input id="find" placeholder="Search the board" aria-label="Search the board"><label><input type="checkbox" id="lateonly"> Show late only</label></div>
+<div class="board">{% for col in ['READY','ASSIGNED','IN_PROGRESS','WAITING','RESOLVED'] %}
+<section class="lane" data-status="{{ col }}"><h3>{{ col.replace('_',' ')|capitalize }}</h3>
+{% for t in rows if t.status == col %}<article class="card p{{ t.priority }}" draggable="true" data-id="{{ t.ticket_id }}">
+<a href="{{ url_for('track_lookup', ticket_id='HD-%04d'|format(t.ticket_id)) }}">HD-{{ '%04d'|format(t.ticket_id) }}</a>
+<strong>{{ t.title }}</strong><span class="chip c{{ t.priority }}">{{ {1:'Urgent',2:'High',3:'Medium',4:'Low'}[t.priority] }}</span>
+<small><span class="avatar">{{ t.tech[0] if t.tech else '?' }}</span> {{ t.tech or 'Waiting for technician' }}</small>
+<small class="{{ 'late' if t.late }}">{{ t.due }}</small>{% if t.due != 'Completed' %}<span class="meter {{ 'over' if t.late }}"><i style="width:{{ t.used }}%"></i></span>{% endif %}
+{% if t.next %}<form method="post" action="{{ url_for('board_move', tid=t.ticket_id) }}">{% for s in t.next %}<button class="button button-small" name="status" value="{{ s }}">{{ s.replace('_',' ')|capitalize }}</button> {% endfor %}</form>{% endif %}
+</article>{% endfor %}</section>{% endfor %}</div>
+<div class="split-management">{% for title, data in charts.items() %}<section class="panel"><h3>{{ title }}</h3>
+{% for name, n in data.items() %}<div class="chart"><span>{{ name }}</span><i style="width:{{ n / (data.values()|max) * 50 }}%"></i><b>{{ n }}</b></div>{% else %}<p>Nothing to show yet.</p>{% endfor %}</section>{% endfor %}</div>
+{% endblock %}

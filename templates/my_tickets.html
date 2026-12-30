@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block content %}<div class="dashboard-head"><h1>My tickets</h1><a class="button button-primary" href="{{ url_for('index') }}#submit-ticket">New ticket</a></div>
+<section class="ticket-list">{% for t in tickets %}<a class="stub" href="{{ url_for('track_lookup', ticket_id='HD-%04d'|format(t.ticket_id)) }}"><span class="stub-id">HD-{{ '%04d'|format(t.ticket_id) }}</span><span class="stub-title">{{ t.title }}</span><span class="status-pill status-{{ t.status|lower|replace('_','-') }}">{{ t.status|replace('_',' ') }}</span></a>{% else %}<p>No tickets yet. Raise one and it will show here.</p>{% endfor %}</section>{% endblock %}
